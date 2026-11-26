@@ -67,6 +67,56 @@ int chip8_load_rom(Chip8* chip8,const char* file_path) {
 }
 
 // Runs an instruciton (fetch-decode-execute cycle)
+void chip8_cycle(Chip8* chip8) {
+    // Fetch the next instruction
+    uint16_t opcode = fetch(chip8);
+    if (chip8->halted) {
+        return; // If halted, do not execute further
+    }
 
+    // Decode
+    uint8_t x = (opcode & 0x0F00) >> 8; // Extract the X register index
+    uint8_t y = (opcode & 0x00F0) >> 4; // Extract the Y register index
+    uint8_t n = opcode & 0x000F; // Extract the last nibble
+    uint8_t nn = opcode & 0x00FF; // Extract the last byte
+    uint16_t nnn = opcode & 0x0FFF; // Extract the last 12 bits
+    
+    if (n == 0x1) {
+        chip8->pc = nnn; // Jump to address NNN
+    }
+    else if (n == 0x0) {
+
+    }
+    else if (n == 0x8) {
+
+    }
+    else if (n == 0xE) {
+
+    }
+    else if (n == 0xF) {
+
+    }
+    else {
+        // Handle unknown opcode
+        printf("Unknown opcode: %04X\n", opcode);
+        chip8->halted = 1; // Set halt flag
+    }
+
+    // Execute
+}
+
+static uint16_t fetch(Chip8* chip8) {
+    // Check Bounds
+    if (chip8->pc < CHIP8_START_OF_PROGRAM || chip8->pc >= CHIP8_MEMORY_SIZE || chip8->pc + 1 >= CHIP8_MEMORY_SIZE) {
+        chip8->halted = 1; // Set halt flag
+        return 0;
+    }
+    // Read 2 Bytes
+    uint16_t opcode = (chip8->memory[chip8->pc] << 8) | chip8->memory[chip8->pc + 1];
+    // Advance pc
+    chip8->pc += 2;
+
+    return opcode;
+}
 
 // Function to update timers (delay and sound timers)
